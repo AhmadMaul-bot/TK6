@@ -1,0 +1,101 @@
+=== TAHAP 1: ARSITEKTUR & LINGKUNGAN LINUX ===
+Waktu eksekusi : 2026-12-15 21:02:12 WIB
+Host praktik   : Potato
+Kernel         : Linux 7.0.0-43-generic x86_64 GNU/Linux
+NAME="Linux Mint"
+PRETTY_NAME="Linux Mint 22.3"
+
+[Spesifikasi CPU]
+Architecture:                            x86_64
+CPU(s):                                  2
+Model name:                              AMD 3020e with Radeon Graphics
+
+[Memori & Penyimpanan]
+               total        used        free      shared  buff/cache   available
+Mem:           5,7Gi       3,9Gi       286Mi        50Mi       1,8Gi       1,8Gi
+Swap:          6,0Gi       1,7Gi       4,3Gi
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2 ext4  234G  158G   64G  72% /
+
+[Runtime & Basis Data]
+Python 3.12.3 | SQLite 3.45.1
+
+[Daftar Artefak]
+-rwxr-x--- 1 padli padli 1,4K Dec 15 21:01 capture_gnome.sh
+-rwxr-x--- 1 padli padli 8,6K Dec 15 21:01 demo_pos_linux.sh
+-rwxr-x--- 1 padli padli  639 Dec 15 20:51 firewall-pos.sh
+-rwxr-x--- 1 padli padli  15K Dec 15 20:51 pos_umkm.py
+-rw-r--r-- 1 padli padli  552 Dec 15 20:51 pos-umkm.service
+
+=== TAHAP 2: DEMONSTRASI APLIKASI POS UMKM (SQLite3 ACID) ===
+Server POS berjalan pada http://127.0.0.1:8765 (PID=26783)
+
+[Stok Awal Produk]
+  KOP-01 | Kopi Susu Gula Aren    | Rp  18000 | Stok: 120
+  TEH-01 | Teh Tarik Hangat       | Rp  12000 | Stok: 100
+  ROT-01 | Roti Bakar Cokelat     | Rp  15000 | Stok: 80
+  BRS-05 | Beras Premium 5kg      | Rp  72000 | Stok: 40
+  MYK-01 | Minyak Goreng 1L       | Rp  18500 | Stok: 60
+  GUL-01 | Gula Pasir 1kg         | Rp  17500 | Stok: 75
+
+[Transaksi #1 - HTTP 201] No Struk: POS-20261215-0001 | Total: Rp 51000 | Metode: Tunai
+[Transaksi #2 - HTTP 201] No Struk: POS-20261215-0002 | Total: Rp 109000 | Metode: QRIS
+[Uji Penolakan Stok Kurang - HTTP 400] Stok Beras Premium 5kg (BRS-05) tidak mencukupi: sisa 39, diminta 999.
+
+[Ringkasan Setelah 2 Transaksi] Total Tx: 2 | Omzet: Rp 160000 | Sisa Stok Total: 469 unit
+
+=== TAHAP 3: MANAJEMEN SUMBER DAYA & UJI BEBAN ===
+[Pengukuran Proses Server POS Sebelum Uji Beban]
+    PID    PPID USER      NI %CPU %MEM   RSS    VSZ COMMAND
+  26783   26726 padli      0  4.0  0.3 22968 108936 python3
+VmSize:	  108936 kB
+VmRSS:	   22968 kB
+Threads:	1
+
+[Uji Beban: 50 Transaksi Sekuensial POS]
+Transaksi berhasil : 50/50
+Total waktu        : 0.323 detik
+Throughput         : 154.62 transaksi/detik
+Latensi rata-rata  : 6.47 ms/transaksi
+
+[Pengukuran Proses Server POS Sesudah Uji Beban]
+VmSize:	  108936 kB
+VmRSS:	   23100 kB
+Threads:	1
+Ukuran berkas DB   : 28K
+
+[Kontroler cgroups v2 & Batas systemd]
+cpuset cpu io memory hugetlb pids rdma misc dmem
+MemoryMax=128M
+CPUQuota=50%
+TasksMax=32
+
+=== TAHAP 4: KEAMANAN SO & BACKUP KONSISTEN ===
+[Pengguna & AppArmor] padli (uid=1000) | AppArmor=Y
+[Audit Izin Berkas & Direktori]
+700 drwx------ padli:padli /tmp/tk6d.Ga3P88
+600 -rw------- padli:padli /tmp/tk6d.Ga3P88/pos.db
+750 -rwxr-x--- padli:padli /home/padli/TK-6D/artefak/demo_pos_linux.sh
+750 -rwxr-x--- padli:padli /home/padli/TK-6D/artefak/pos_umkm.py
+
+[Hardening systemd Unit]
+User=posumkm
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/pos-umkm
+
+[Rencana Firewall LAN]
+[DRY-RUN] Rencana aturan firewall POS UMKM (ufw):
+  + ufw default deny incoming
+  + ufw default allow outgoing
+  + ufw allow from 192.168.1.0/24 to any port 8765 proto tcp comment 'Akses POS UMKM LAN'
+  + ufw --force enable
+
+[Backup Konsisten SQLite & Verifikasi Integritas SHA-256]
+Jumlah transaksi aktif  : 52
+Jumlah transaksi backup : 52
+SHA-256 berkas backup   : ad0621de42dd6061f4c9bb1e0c77fafaa9303f058c1f548e45523398bec813fe
+
+STATUS: LULUS — semua pengujian arsitektur, POS, sumber daya, dan keamanan terpenuhi.

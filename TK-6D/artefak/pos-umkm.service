@@ -1,0 +1,27 @@
+[Unit]
+Description=Layanan POS Kasir UMKM Lokal (Kelompok 1 - K6)
+After=network.target
+
+[Service]
+Type=simple
+User=posumkm
+Group=posumkm
+WorkingDirectory=/opt/pos-umkm
+ExecStart=/usr/bin/python3 /opt/pos-umkm/pos_umkm.py --db /var/lib/pos-umkm/pos.db --port 8765
+Restart=on-failure
+RestartSec=3
+
+# Manajemen sumber daya (cgroups v2)
+MemoryMax=128M
+CPUQuota=50%
+TasksMax=32
+
+# Keamanan & isolasi sistem berkas
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/pos-umkm
+
+[Install]
+WantedBy=multi-user.target

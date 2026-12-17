@@ -1,0 +1,16 @@
+=== TAHAP 2: DEMONSTRASI APLIKASI POS UMKM (SQLite3 ACID) ===
+Server POS berjalan pada http://127.0.0.1:8765 (PID=26783)
+
+[Stok Awal Produk]
+  KOP-01 | Kopi Susu Gula Aren    | Rp  18000 | Stok: 120
+  TEH-01 | Teh Tarik Hangat       | Rp  12000 | Stok: 100
+  ROT-01 | Roti Bakar Cokelat     | Rp  15000 | Stok: 80
+  BRS-05 | Beras Premium 5kg      | Rp  72000 | Stok: 40
+  MYK-01 | Minyak Goreng 1L       | Rp  18500 | Stok: 60
+  GUL-01 | Gula Pasir 1kg         | Rp  17500 | Stok: 75
+
+[Transaksi #1 - HTTP 201] No Struk: POS-20261215-0001 | Total: Rp 51000 | Metode: Tunai
+[Transaksi #2 - HTTP 201] No Struk: POS-20261215-0002 | Total: Rp 109000 | Metode: QRIS
+[Uji Penolakan Stok Kurang - HTTP 400] Stok Beras Premium 5kg (BRS-05) tidak mencukupi: sisa 39, diminta 999.
+
+[Ringkasan Setelah 2 Transaksi] Total Tx: 2 | Omzet: Rp 160000 | Sisa Stok Total: 469 unit

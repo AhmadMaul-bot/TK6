@@ -1,0 +1,25 @@
+=== TAHAP 3: MANAJEMEN SUMBER DAYA & UJI BEBAN ===
+[Pengukuran Proses Server POS Sebelum Uji Beban]
+    PID    PPID USER      NI %CPU %MEM   RSS    VSZ COMMAND
+  26783   26726 padli      0  4.0  0.3 22968 108936 python3
+VmSize:	  108936 kB
+VmRSS:	   22968 kB
+Threads:	1
+
+[Uji Beban: 50 Transaksi Sekuensial POS]
+Transaksi berhasil : 50/50
+Total waktu        : 0.323 detik
+Throughput         : 154.62 transaksi/detik
+Latensi rata-rata  : 6.47 ms/transaksi
+
+[Pengukuran Proses Server POS Sesudah Uji Beban]
+VmSize:	  108936 kB
+VmRSS:	   23100 kB
+Threads:	1
+Ukuran berkas DB   : 28K
+
+[Kontroler cgroups v2 & Batas systemd]
+cpuset cpu io memory hugetlb pids rdma misc dmem
+MemoryMax=128M
+CPUQuota=50%
+TasksMax=32

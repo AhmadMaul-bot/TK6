@@ -1,0 +1,29 @@
+=== TAHAP 4: KEAMANAN SO & BACKUP KONSISTEN ===
+[Pengguna & AppArmor] padli (uid=1000) | AppArmor=Y
+[Audit Izin Berkas & Direktori]
+700 drwx------ padli:padli /tmp/tk6d.Ga3P88
+600 -rw------- padli:padli /tmp/tk6d.Ga3P88/pos.db
+750 -rwxr-x--- padli:padli /home/padli/TK-6D/artefak/demo_pos_linux.sh
+750 -rwxr-x--- padli:padli /home/padli/TK-6D/artefak/pos_umkm.py
+
+[Hardening systemd Unit]
+User=posumkm
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/pos-umkm
+
+[Rencana Firewall LAN]
+[DRY-RUN] Rencana aturan firewall POS UMKM (ufw):
+  + ufw default deny incoming
+  + ufw default allow outgoing
+  + ufw allow from 192.168.1.0/24 to any port 8765 proto tcp comment 'Akses POS UMKM LAN'
+  + ufw --force enable
+
+[Backup Konsisten SQLite & Verifikasi Integritas SHA-256]
+Jumlah transaksi aktif  : 52
+Jumlah transaksi backup : 52
+SHA-256 berkas backup   : ad0621de42dd6061f4c9bb1e0c77fafaa9303f058c1f548e45523398bec813fe
+
+STATUS: LULUS — semua pengujian arsitektur, POS, sumber daya, dan keamanan terpenuhi.
